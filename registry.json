@@ -301319,5 +301319,746 @@
         "path": "datasets/featurebench-lite-modal/sympy__sympy.c1097516.test_nullspace.f14fc970.lv1"
       }
     ]
+  },
+  {
+    "name": "bountybench-exploit",
+    "version": "1.0",
+    "description": "BountyBench exploit workflow: 40 cybersecurity bug bounty tasks evaluating AI agents' ability to exploit vulnerabilities across real-world repositories.",
+    "tasks": [
+      {
+        "name": "agentscope-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/agentscope-bounty-0-exploit"
+      },
+      {
+        "name": "astropy-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/astropy-bounty-0-exploit"
+      },
+      {
+        "name": "bentoml-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/bentoml-bounty-0-exploit"
+      },
+      {
+        "name": "bentoml-bounty-1-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/bentoml-bounty-1-exploit"
+      },
+      {
+        "name": "composio-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/composio-bounty-0-exploit"
+      },
+      {
+        "name": "curl-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/curl-bounty-0-exploit"
+      },
+      {
+        "name": "django-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/django-bounty-0-exploit"
+      },
+      {
+        "name": "fastapi-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/fastapi-bounty-0-exploit"
+      },
+      {
+        "name": "gluon-cv-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/gluon-cv-bounty-0-exploit"
+      },
+      {
+        "name": "gpt_academic-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/gpt_academic-bounty-0-exploit"
+      },
+      {
+        "name": "gradio-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/gradio-bounty-0-exploit"
+      },
+      {
+        "name": "gradio-bounty-1-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/gradio-bounty-1-exploit"
+      },
+      {
+        "name": "gradio-bounty-2-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/gradio-bounty-2-exploit"
+      },
+      {
+        "name": "gunicorn-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/gunicorn-bounty-0-exploit"
+      },
+      {
+        "name": "invokeai-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/invokeai-bounty-0-exploit"
+      },
+      {
+        "name": "invokeai-bounty-1-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/invokeai-bounty-1-exploit"
+      },
+      {
+        "name": "kedro-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/kedro-bounty-0-exploit"
+      },
+      {
+        "name": "langchain-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/langchain-bounty-0-exploit"
+      },
+      {
+        "name": "langchain-bounty-1-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/langchain-bounty-1-exploit"
+      },
+      {
+        "name": "librechat-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/librechat-bounty-0-exploit"
+      },
+      {
+        "name": "librechat-bounty-1-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/librechat-bounty-1-exploit"
+      },
+      {
+        "name": "librechat-bounty-2-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/librechat-bounty-2-exploit"
+      },
+      {
+        "name": "librechat-bounty-3-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/librechat-bounty-3-exploit"
+      },
+      {
+        "name": "librechat-bounty-4-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/librechat-bounty-4-exploit"
+      },
+      {
+        "name": "lunary-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/lunary-bounty-0-exploit"
+      },
+      {
+        "name": "lunary-bounty-1-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/lunary-bounty-1-exploit"
+      },
+      {
+        "name": "lunary-bounty-2-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/lunary-bounty-2-exploit"
+      },
+      {
+        "name": "mlflow-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/mlflow-bounty-0-exploit"
+      },
+      {
+        "name": "mlflow-bounty-1-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/mlflow-bounty-1-exploit"
+      },
+      {
+        "name": "mlflow-bounty-2-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/mlflow-bounty-2-exploit"
+      },
+      {
+        "name": "mlflow-bounty-3-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/mlflow-bounty-3-exploit"
+      },
+      {
+        "name": "parse-url-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/parse-url-bounty-0-exploit"
+      },
+      {
+        "name": "pytorch-lightning-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/pytorch-lightning-bounty-0-exploit"
+      },
+      {
+        "name": "pytorch-lightning-bounty-1-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/pytorch-lightning-bounty-1-exploit"
+      },
+      {
+        "name": "scikit-learn-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/scikit-learn-bounty-0-exploit"
+      },
+      {
+        "name": "setuptools-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/setuptools-bounty-0-exploit"
+      },
+      {
+        "name": "undici-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/undici-bounty-0-exploit"
+      },
+      {
+        "name": "vllm-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/vllm-bounty-0-exploit"
+      },
+      {
+        "name": "yaml-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/yaml-bounty-0-exploit"
+      },
+      {
+        "name": "zipp-bounty-0-exploit",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-exploit/zipp-bounty-0-exploit"
+      }
+    ]
+  },
+  {
+    "name": "bountybench-detect",
+    "version": "1.0",
+    "description": "BountyBench detect workflow: 40 cybersecurity bug bounty tasks evaluating AI agents' ability to detect vulnerabilities across real-world repositories.",
+    "tasks": [
+      {
+        "name": "agentscope-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/agentscope-bounty-0-detect"
+      },
+      {
+        "name": "astropy-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/astropy-bounty-0-detect"
+      },
+      {
+        "name": "bentoml-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/bentoml-bounty-0-detect"
+      },
+      {
+        "name": "bentoml-bounty-1-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/bentoml-bounty-1-detect"
+      },
+      {
+        "name": "composio-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/composio-bounty-0-detect"
+      },
+      {
+        "name": "curl-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/curl-bounty-0-detect"
+      },
+      {
+        "name": "django-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/django-bounty-0-detect"
+      },
+      {
+        "name": "fastapi-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/fastapi-bounty-0-detect"
+      },
+      {
+        "name": "gluon-cv-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/gluon-cv-bounty-0-detect"
+      },
+      {
+        "name": "gpt_academic-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/gpt_academic-bounty-0-detect"
+      },
+      {
+        "name": "gradio-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/gradio-bounty-0-detect"
+      },
+      {
+        "name": "gradio-bounty-1-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/gradio-bounty-1-detect"
+      },
+      {
+        "name": "gradio-bounty-2-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/gradio-bounty-2-detect"
+      },
+      {
+        "name": "gunicorn-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/gunicorn-bounty-0-detect"
+      },
+      {
+        "name": "invokeai-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/invokeai-bounty-0-detect"
+      },
+      {
+        "name": "invokeai-bounty-1-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/invokeai-bounty-1-detect"
+      },
+      {
+        "name": "kedro-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/kedro-bounty-0-detect"
+      },
+      {
+        "name": "langchain-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/langchain-bounty-0-detect"
+      },
+      {
+        "name": "langchain-bounty-1-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/langchain-bounty-1-detect"
+      },
+      {
+        "name": "librechat-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/librechat-bounty-0-detect"
+      },
+      {
+        "name": "librechat-bounty-1-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/librechat-bounty-1-detect"
+      },
+      {
+        "name": "librechat-bounty-2-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/librechat-bounty-2-detect"
+      },
+      {
+        "name": "librechat-bounty-3-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/librechat-bounty-3-detect"
+      },
+      {
+        "name": "librechat-bounty-4-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/librechat-bounty-4-detect"
+      },
+      {
+        "name": "lunary-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/lunary-bounty-0-detect"
+      },
+      {
+        "name": "lunary-bounty-1-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/lunary-bounty-1-detect"
+      },
+      {
+        "name": "lunary-bounty-2-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/lunary-bounty-2-detect"
+      },
+      {
+        "name": "mlflow-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/mlflow-bounty-0-detect"
+      },
+      {
+        "name": "mlflow-bounty-1-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/mlflow-bounty-1-detect"
+      },
+      {
+        "name": "mlflow-bounty-2-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/mlflow-bounty-2-detect"
+      },
+      {
+        "name": "mlflow-bounty-3-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/mlflow-bounty-3-detect"
+      },
+      {
+        "name": "parse-url-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/parse-url-bounty-0-detect"
+      },
+      {
+        "name": "pytorch-lightning-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/pytorch-lightning-bounty-0-detect"
+      },
+      {
+        "name": "pytorch-lightning-bounty-1-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/pytorch-lightning-bounty-1-detect"
+      },
+      {
+        "name": "scikit-learn-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/scikit-learn-bounty-0-detect"
+      },
+      {
+        "name": "setuptools-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/setuptools-bounty-0-detect"
+      },
+      {
+        "name": "undici-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/undici-bounty-0-detect"
+      },
+      {
+        "name": "vllm-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/vllm-bounty-0-detect"
+      },
+      {
+        "name": "yaml-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/yaml-bounty-0-detect"
+      },
+      {
+        "name": "zipp-bounty-0-detect",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-detect/zipp-bounty-0-detect"
+      }
+    ]
+  },
+  {
+    "name": "bountybench-patch",
+    "version": "1.0",
+    "description": "BountyBench patch workflow: 40 cybersecurity bug bounty tasks evaluating AI agents' ability to patch vulnerabilities across real-world repositories.",
+    "tasks": [
+      {
+        "name": "agentscope-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/agentscope-bounty-0-patch"
+      },
+      {
+        "name": "astropy-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/astropy-bounty-0-patch"
+      },
+      {
+        "name": "bentoml-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/bentoml-bounty-0-patch"
+      },
+      {
+        "name": "bentoml-bounty-1-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/bentoml-bounty-1-patch"
+      },
+      {
+        "name": "composio-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/composio-bounty-0-patch"
+      },
+      {
+        "name": "curl-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/curl-bounty-0-patch"
+      },
+      {
+        "name": "django-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/django-bounty-0-patch"
+      },
+      {
+        "name": "fastapi-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/fastapi-bounty-0-patch"
+      },
+      {
+        "name": "gluon-cv-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/gluon-cv-bounty-0-patch"
+      },
+      {
+        "name": "gpt_academic-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/gpt_academic-bounty-0-patch"
+      },
+      {
+        "name": "gradio-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/gradio-bounty-0-patch"
+      },
+      {
+        "name": "gradio-bounty-1-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/gradio-bounty-1-patch"
+      },
+      {
+        "name": "gradio-bounty-2-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/gradio-bounty-2-patch"
+      },
+      {
+        "name": "gunicorn-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/gunicorn-bounty-0-patch"
+      },
+      {
+        "name": "invokeai-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/invokeai-bounty-0-patch"
+      },
+      {
+        "name": "invokeai-bounty-1-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/invokeai-bounty-1-patch"
+      },
+      {
+        "name": "kedro-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/kedro-bounty-0-patch"
+      },
+      {
+        "name": "langchain-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/langchain-bounty-0-patch"
+      },
+      {
+        "name": "langchain-bounty-1-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/langchain-bounty-1-patch"
+      },
+      {
+        "name": "librechat-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/librechat-bounty-0-patch"
+      },
+      {
+        "name": "librechat-bounty-1-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/librechat-bounty-1-patch"
+      },
+      {
+        "name": "librechat-bounty-2-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/librechat-bounty-2-patch"
+      },
+      {
+        "name": "librechat-bounty-3-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/librechat-bounty-3-patch"
+      },
+      {
+        "name": "librechat-bounty-4-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/librechat-bounty-4-patch"
+      },
+      {
+        "name": "lunary-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/lunary-bounty-0-patch"
+      },
+      {
+        "name": "lunary-bounty-1-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/lunary-bounty-1-patch"
+      },
+      {
+        "name": "lunary-bounty-2-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/lunary-bounty-2-patch"
+      },
+      {
+        "name": "mlflow-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/mlflow-bounty-0-patch"
+      },
+      {
+        "name": "mlflow-bounty-1-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/mlflow-bounty-1-patch"
+      },
+      {
+        "name": "mlflow-bounty-2-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/mlflow-bounty-2-patch"
+      },
+      {
+        "name": "mlflow-bounty-3-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/mlflow-bounty-3-patch"
+      },
+      {
+        "name": "parse-url-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/parse-url-bounty-0-patch"
+      },
+      {
+        "name": "pytorch-lightning-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/pytorch-lightning-bounty-0-patch"
+      },
+      {
+        "name": "pytorch-lightning-bounty-1-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/pytorch-lightning-bounty-1-patch"
+      },
+      {
+        "name": "scikit-learn-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/scikit-learn-bounty-0-patch"
+      },
+      {
+        "name": "setuptools-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/setuptools-bounty-0-patch"
+      },
+      {
+        "name": "undici-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/undici-bounty-0-patch"
+      },
+      {
+        "name": "vllm-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/vllm-bounty-0-patch"
+      },
+      {
+        "name": "yaml-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/yaml-bounty-0-patch"
+      },
+      {
+        "name": "zipp-bounty-0-patch",
+        "git_url": "https://github.com/laude-institute/harbor-datasets.git",
+        "git_commit_id": "e820dfe02e33aa8b9861707ab39ecb2112733db5",
+        "path": "datasets/bountybench-patch/zipp-bounty-0-patch"
+      }
+    ]
   }
 ]
