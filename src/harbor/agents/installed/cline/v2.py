@@ -56,20 +56,10 @@ class ClineV2(BaseInstalledAgent):
 
     CLI_FLAGS = [
         CliFlag(
-            "thinking",
-            cli="--thinking",
-            type="int",
-        ),
-        CliFlag(
             "reasoning_effort",
             cli="--reasoning-effort",
             type="enum",
             choices=["none", "low", "medium", "high", "xhigh"],
-        ),
-        CliFlag(
-            "double_check_completion",
-            cli="--double-check-completion",
-            type="bool",
         ),
         CliFlag(
             "max_consecutive_mistakes",
@@ -139,22 +129,6 @@ class ClineV2(BaseInstalledAgent):
             reasoning_effort = kwargs.pop("reasoning-effort", None)
         else:
             kwargs.pop("reasoning-effort", None)
-
-        if double_check_completion is None:
-            double_check_completion = kwargs.pop("double-check-completion", None)
-            if double_check_completion is None:
-                double_check_completion = kwargs.pop("double_check_completions", None)
-            if double_check_completion is None:
-                double_check_completion = kwargs.pop("double-check-completions", None)
-        else:
-            kwargs.pop("double-check-completion", None)
-            kwargs.pop("double_check_completions", None)
-            kwargs.pop("double-check-completions", None)
-
-        if max_consecutive_mistakes is None:
-            max_consecutive_mistakes = kwargs.pop("max-consecutive-mistakes", None)
-        else:
-            kwargs.pop("max-consecutive-mistakes", None)
 
         # Pass descriptor-managed params through to base class for coercion/validation
         super().__init__(
@@ -300,7 +274,9 @@ class ClineV2(BaseInstalledAgent):
         )
 
         if self._tarball_url:
-            install_parts.append(f'npm install -g -- "{self._tarball_url}"')
+            install_parts.append(
+                f'npm install -g --ignore-scripts -- "{self._tarball_url}"'
+            )
         elif self._github_user:
             ref = self._commit_hash or "main"
             install_parts.append(
@@ -745,98 +721,42 @@ class ClineV2(BaseInstalledAgent):
         )
 
     def create_run_agent_commands(self, instruction: str) -> list[ExecInput]:
-        """
-        Create commands to run Cline CLI in headless mode.
+        raw_instruction = instruction.strip()
+        if not raw_instruction:
+            raise ValueError("Instruction is empty before invoking cline")
 
-        Model name format: provider:model-id
-        - provider: openrouter, anthropic, openai, etc.
-        - model-id: the specific model (can contain slashes, colons, etc.)
+        # Use single-quoted shell-safe prompt literal to prevent bash from
+        # interpreting backticks, $(), ${}, and other special chars in the instruction.
+        # json.dumps produces double-quoted strings where bash still evaluates backticks,
+        # causing crashes on tasks with markdown code spans (e.g. `foo`) in their description.
+        prompt_arg = shlex.quote(raw_instruction)
 
-        Examples:
-          openrouter:anthropic/claude-opus-4.5
-          anthropic:claude-sonnet-4-5:1m
-          openai:gpt-4o
-
-        Requires environment variables:
-        - API_KEY: Your API key for the provider
-        - BASE_URL: (optional, required for openai provider only)
-        """
-        escaped_instruction = shlex.quote(f"<user_input>{instruction}</user_input>")
-
-        # Parse provider from model_name (format: provider:model-id)
-        # Use split(":", 1) to only split on FIRST colon (model IDs can have colons too)
         if not self.model_name or ":" not in self.model_name:
             raise ValueError(
-                f"model_name must be in format 'provider:model-id', got: '{self.model_name}'\n"
-                f"Examples:\n"
-                f"  openrouter:anthropic/claude-opus-4.5\n"
-                f"  anthropic:claude-sonnet-4-5:1m\n"
-                f"  openai:gpt-4o"
+                f"model_name must be in format 'provider:model-id', got: '{self.model_name}'"
             )
 
         provider, model = self.model_name.split(":", 1)
 
-        # Validate required environment variable
         if "API_KEY" not in os.environ:
             raise ValueError("API_KEY environment variable is required")
 
         api_key = os.environ["API_KEY"]
 
-        # Validate provider (exhaustive list from Cline's mapProviderStringToEnum)
-        valid_providers = [
-            "anthropic",
-            "openai",
-            "openai-compatible",  # alias for openai
-            "openai-native",
-            "openrouter",
-            "xai",
-            "bedrock",
-            "gemini",
-            "ollama",
-            "cerebras",
-            "cline",
-            "oca",
-            "hicap",
-            "nousresearch",
-            "vercel",
-            "vercel-ai-gateway",  # cline CLI name for vercel
-        ]
-        if provider not in valid_providers:
-            raise ValueError(
-                f"Invalid provider: '{provider}'. Valid values: {', '.join(valid_providers)}"
-            )
-
-        # Map provider aliases to what cline CLI expects
-        provider_mapping = {
-            "vercel": "vercel-ai-gateway",  # cline CLI uses vercel-ai-gateway
-        }
+        provider_mapping = {"vercel": "vercel-ai-gateway"}
         cline_provider = provider_mapping.get(provider, provider)
 
-        # Build environment variables for agent execution
         env = {
             "PROVIDER": provider,
             "API_KEY": api_key,
-            "MODELID": model,  # Everything after the first colon
+            "MODELID": model,
             "CLINE_WRITE_PROMPT_ARTIFACTS": "1",
             "CLINE_PROMPT_ARTIFACT_DIR": "/logs/agent",
         }
 
-        # Add BASE_URL for openai provider with custom endpoints
-        base_url = ""
-        if provider == "openai":
-            if "BASE_URL" not in os.environ:
-                raise ValueError(
-                    "BASE_URL environment variable is required for openai provider"
-                )
-            env["BASE_URL"] = os.environ["BASE_URL"]
-            base_url = os.environ["BASE_URL"]
-
-        # Command 0: Write minimal globalState.json to skip welcome wizard
-        global_state_json = shlex.quote(
-            '{"welcomeViewCompleted": true, "isNewUser": false}'
-        )
+        global_state_json = shlex.quote('{"welcomeViewCompleted": true, "isNewUser": false}')
         setup_command = (
-            f"mkdir -p ~/.cline/data && "
+            "mkdir -p /logs/agent ~/.cline/data && "
             f"echo {global_state_json} > ~/.cline/data/globalState.json"
         )
 
@@ -848,10 +768,7 @@ class ClineV2(BaseInstalledAgent):
         if mcp_command:
             setup_command += f" && {mcp_command}"
 
-        setup_config_cmd = ExecInput(
-            command=setup_command,
-            env=env,
-        )
+        setup_config_cmd = ExecInput(command=setup_command, env=env)
 
         pre_run_metadata = self._build_pre_run_metadata(
             instruction=instruction,
@@ -866,12 +783,12 @@ class ClineV2(BaseInstalledAgent):
                 "mkdir -p /logs/agent && "
                 "cat > /logs/agent/prompt-meta.pre.json <<'EOF'\n"
                 f"{pre_run_metadata_json}\n"
-                "EOF"
+                "EOF\n"
+                f"echo prompt_len={len(raw_instruction)} > /logs/agent/prompt.debug.txt"
             ),
             env=env,
         )
 
-        # Source nvm when present, but do not require it for system-level node/npm installs.
         nvm_setup_command = (
             'export NVM_DIR="$HOME/.nvm"; '
             'if [ -s "$NVM_DIR/nvm.sh" ]; then '
@@ -880,34 +797,37 @@ class ClineV2(BaseInstalledAgent):
             "fi"
         )
 
-        # Command 1: Auth and run task in a single shell command so run only executes
-        # after successful auth.
-        if provider == "openai" and base_url:
-            auth_command = 'cline auth --provider openai --apikey "$API_KEY" --modelid "$MODELID" --baseurl "$BASE_URL"'
-        else:
-            auth_command = f'cline auth --provider {cline_provider} --apikey "$API_KEY" --modelid "$MODELID"'
-
-        run_flags = ["--yolo", "--verbose", "--json", "--no-teams", "--no-spawn"]
+        run_flags = [
+            "-P", f"{cline_provider}",
+            "-k", "$API_KEY",
+            "-m", "$MODELID",
+            "--yolo",
+            "--json",
+        ]
         if self._cline_timeout_sec is not None:
             run_flags.extend(["-t", str(self._cline_timeout_sec)])
+
         descriptor_flags = self.build_cli_flags()
         if descriptor_flags:
             run_flags.append(descriptor_flags)
+
         run_flags_str = " ".join(run_flags)
 
-        # Command 1: Run task with --yolo flag (auto-approve + hooks disabled) and --verbose
         run_cline_cmd = ExecInput(
             command=(
                 f"{nvm_setup_command}; "
                 f"set -o pipefail; "
-                f"{auth_command} && "
-                f"cline {run_flags_str} -- {escaped_instruction} < /dev/null 2>&1 | "
-                f"stdbuf -oL tee /logs/agent/cline.txt"
+                f'cline {run_flags_str} -- {prompt_arg} < /dev/null 2>&1 | '
+                f"stdbuf -oL tee /logs/agent/cline.txt; "
+                f"status=${{PIPESTATUS[0]}}; "
+                f'echo "__CLINE_EXIT=${{status}}" | tee -a /logs/agent/cline.txt; '
+                f'exit "${{status}}"'
             ),
             env=env,
         )
 
         return [setup_config_cmd, write_pre_run_metadata_cmd, run_cline_cmd]
+
 
     def create_cleanup_commands(self) -> list[ExecInput]:
         return [
