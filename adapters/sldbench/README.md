@@ -80,7 +80,7 @@ The adapter code directory is structured as follows:
 ```bash
 harbor/adapters/sldbench/
 ├── README.md
-├── parity_experiments.json
+├── parity_experiment.json
 ├── adapter.py
 ├── run_adapter.py
 ├── oracle/                       # Reference scaling law implementations
