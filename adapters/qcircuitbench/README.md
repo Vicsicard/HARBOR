@@ -70,7 +70,7 @@ The adapter code directory layout is:
 
 harbor/adapters/qcircuitbench/
 ├── README.md
-├── parity_experiments.json
+├── parity_experiment.json
 ├── adapter.py
 ├── run_adapter.py
 ├── template/

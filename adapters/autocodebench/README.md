@@ -54,7 +54,7 @@ The adapter code directory is structured as follows:
 ```
 harbor/adapters/autocodebench/
 ├── README.md
-├── parity_experiments.json
+├── parity_experiment.json
 ├── adapter.py
 ├── run_adapter.py
 ├── autocodebench.yaml           # Job configuration file
