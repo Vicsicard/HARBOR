@@ -4,13 +4,14 @@ import shlex
 import time
 import warnings
 from abc import ABC, abstractmethod
-from pathlib import Path, PurePath
 from collections.abc import Sequence
+from pathlib import Path, PurePath
 
 from pydantic import BaseModel
 
 from harbor.environments.capabilities import EnvironmentCapabilities
 from harbor.models.task.config import EnvironmentConfig, HealthcheckConfig, TaskOS
+from harbor.models.trial.config import ServiceVolumeConfig
 from harbor.models.trial.paths import EnvironmentPaths, TrialPaths
 from harbor.utils.env import resolve_env_vars
 from harbor.utils.logger import logger as global_logger
@@ -60,6 +61,7 @@ class BaseEnvironment(ABC):
         override_gpus: int | None = None,
         suppress_override_warnings: bool = False,
         persistent_env: dict[str, str] | None = None,
+        mounts_json: list[ServiceVolumeConfig] | None = None,
         *args,
         **kwargs,
     ):
@@ -100,6 +102,7 @@ class BaseEnvironment(ABC):
         self._validate_gpu_support()
         self._validate_internet_config()
         self._validate_windows_support()
+        self._mounts_json: list[ServiceVolumeConfig] = mounts_json or []
 
     @property
     def _uses_compose(self) -> bool:
