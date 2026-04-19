@@ -491,6 +491,8 @@ class DockerEnvironment(BaseEnvironment):
             exec_command.extend(["-u", str(user)])
 
         exec_command.append("main")
+        if timeout_sec:
+            exec_command.extend(["timeout", "--kill-after=5s", f"{timeout_sec}s"])
         exec_command.extend(["bash", "-c", command])
 
         return await self._run_docker_compose_command(
