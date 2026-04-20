@@ -1,7 +1,7 @@
 import json
 import shlex
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
@@ -465,7 +465,9 @@ rm -f "$tmp_archive"
             binary_target = target
             assert isinstance(binary_target, AcpBinaryTarget)
             binary_path = str(
-                Path(self._BINARY_INSTALL_DIR) / "dist" / binary_target.cmd
+                PurePosixPath(self._BINARY_INSTALL_DIR)
+                / "dist"
+                / PurePosixPath(binary_target.cmd)
             )
             quoted_parts = [
                 shlex.quote(binary_path),
