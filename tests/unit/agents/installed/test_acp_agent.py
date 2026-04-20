@@ -110,6 +110,21 @@ class TestAcpAgentDistributionSelection:
         assert "export OPENAI_API_KEY='test key'" in launcher
         assert "/opt/harbor-acp-agent/dist/codex-acp --stdio" in launcher
 
+    def test_builds_binary_launcher_script_uses_binary_name(self, temp_dir):
+        agent = AcpAgent(logs_dir=temp_dir, registry_entry=REGISTRY_ENTRY)
+
+        launcher = agent._build_launcher_script(
+            "binary",
+            AcpBinaryTarget(
+                archive="https://example.com/codex-acp-linux-x86_64.tar.gz",
+                cmd="/usr/local/bin/codex-acp",
+                args=["--stdio"],
+            ),
+        )
+
+        assert "/opt/harbor-acp-agent/dist/codex-acp --stdio" in launcher
+        assert "/usr/local/bin/codex-acp" not in launcher
+
     def test_builds_uvx_launcher_script(self, temp_dir):
         agent = AcpAgent(
             logs_dir=temp_dir,
@@ -125,6 +140,55 @@ class TestAcpAgentDistributionSelection:
         )
 
         assert "/opt/harbor-acp-venv/bin/uvx fast-agent-acp==0.6.10 serve" in launcher
+
+    def test_rejects_non_https_binary_archive(self):
+        with pytest.raises(ValueError, match="Binary archive URL must use HTTPS"):
+            AcpBinaryTarget(
+                archive="http://example.com/codex-acp-linux-x86_64.tar.gz",
+                cmd="./codex-acp",
+            )
+
+    def test_rejects_invalid_binary_archive_checksum(self):
+        with pytest.raises(
+            ValueError,
+            match="Binary archive checksum must be a SHA-256 hex digest",
+        ):
+            AcpBinaryTarget(
+                archive="https://example.com/codex-acp-linux-x86_64.tar.gz",
+                cmd="./codex-acp",
+                checksum="sha256:not-a-valid-digest",
+            )
+
+    def test_rejects_invalid_shell_env_key(self):
+        with pytest.raises(
+            ValueError,
+            match="ACP launcher env keys must be POSIX-compatible shell variable names",
+        ):
+            AcpBinaryTarget(
+                archive="https://example.com/codex-acp-linux-x86_64.tar.gz",
+                cmd="./codex-acp",
+                env={"NODE-ENV": "production"},
+            )
+
+    async def test_install_binary_target_verifies_checksum(self, temp_dir):
+        agent = AcpAgent(logs_dir=temp_dir, registry_entry=REGISTRY_ENTRY)
+        agent.exec_as_root = AsyncMock()
+
+        target = AcpBinaryTarget(
+            archive="https://example.com/codex-acp-linux-x86_64.tar.gz",
+            cmd="./codex-acp",
+            checksum="sha256:" + ("a" * 64),
+        )
+
+        await agent._install_binary_target(AsyncMock(), target)
+
+        command = agent.exec_as_root.await_args.kwargs["command"]
+        assert (
+            "expected_checksum=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            in command
+        )
+        assert 'actual_checksum="$(python3 - "$tmp_archive"' in command
+        assert "Checksum mismatch for ACP binary archive" in command
 
 
 class TestAcpAgentPostRun:

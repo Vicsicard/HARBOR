@@ -1,10 +1,11 @@
 import json
+import re
 import shlex
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from harbor.agents.installed.base import BaseInstalledAgent, with_prompt_template
 from harbor.environments.base import BaseEnvironment
@@ -26,6 +27,37 @@ from harbor.utils.trajectory_utils import format_trajectory_json
 
 DistributionKind = Literal["binary", "npx", "uvx"]
 AuthPolicy = Literal["auto", "explicit", "disabled"]
+_ENV_KEY_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def _validate_shell_env(env: dict[str, str]) -> dict[str, str]:
+    for key in env:
+        if not _ENV_KEY_PATTERN.fullmatch(key):
+            raise ValueError(
+                "ACP launcher env keys must be POSIX-compatible shell variable names"
+            )
+    return env
+
+
+def _normalize_binary_checksum(checksum: str | None) -> str | None:
+    if checksum is None:
+        return None
+
+    normalized = checksum.strip()
+    if normalized.startswith("sha256:"):
+        normalized = normalized.split(":", 1)[1]
+
+    if len(normalized) != 64 or any(
+        char not in "0123456789abcdefABCDEF" for char in normalized
+    ):
+        raise ValueError(
+            "Binary archive checksum must be a SHA-256 hex digest or 'sha256:<digest>'"
+        )
+    return normalized.lower()
+
+
+def _binary_command_name(command: str) -> str:
+    return PurePosixPath(command).name or "acp-agent"
 
 
 class AcpBinaryTarget(BaseModel):
@@ -33,12 +65,35 @@ class AcpBinaryTarget(BaseModel):
     cmd: str
     args: list[str] = Field(default_factory=list)
     env: dict[str, str] = Field(default_factory=dict)
+    checksum: str | None = None
+
+    @field_validator("archive")
+    @classmethod
+    def validate_archive_url(cls, value: str) -> str:
+        if not value.startswith("https://"):
+            raise ValueError("Binary archive URL must use HTTPS")
+        return value
+
+    @field_validator("env")
+    @classmethod
+    def validate_env(cls, value: dict[str, str]) -> dict[str, str]:
+        return _validate_shell_env(value)
+
+    @field_validator("checksum")
+    @classmethod
+    def validate_checksum(cls, value: str | None) -> str | None:
+        return _normalize_binary_checksum(value)
 
 
 class AcpPackageDistribution(BaseModel):
     package: str
     args: list[str] = Field(default_factory=list)
     env: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("env")
+    @classmethod
+    def validate_env(cls, value: dict[str, str]) -> dict[str, str]:
+        return _validate_shell_env(value)
 
 
 class AcpDistribution(BaseModel):
@@ -419,15 +474,33 @@ fi
         target: AcpBinaryTarget,
     ) -> None:
         archive_url = shlex.quote(target.archive)
-        target_name = shlex.quote(Path(target.cmd).name or "acp-agent")
+        expected_checksum = shlex.quote(target.checksum or "")
+        target_name = shlex.quote(_binary_command_name(target.cmd))
         install_dir = shlex.quote(self._BINARY_INSTALL_DIR)
 
         command = f"""
 set -euo pipefail
 tmp_archive="$(mktemp)"
+expected_checksum={expected_checksum}
 rm -rf {install_dir}
 mkdir -p {install_dir}/dist
 curl -fsSL {archive_url} -o "$tmp_archive"
+if [ -n "$expected_checksum" ]; then
+  actual_checksum="$(python3 - "$tmp_archive" <<'PY'
+import hashlib
+import pathlib
+import sys
+
+print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())
+PY
+)"
+  if [ "$actual_checksum" != "$expected_checksum" ]; then
+    echo "Checksum mismatch for ACP binary archive" >&2
+    echo "expected: $expected_checksum" >&2
+    echo "actual:   $actual_checksum" >&2
+    exit 1
+  fi
+fi
 case {archive_url} in
   *.tar.gz|*.tgz)
     tar -xzf "$tmp_archive" -C {install_dir}/dist
@@ -467,7 +540,7 @@ rm -f "$tmp_archive"
             binary_path = str(
                 PurePosixPath(self._BINARY_INSTALL_DIR)
                 / "dist"
-                / PurePosixPath(binary_target.cmd)
+                / _binary_command_name(binary_target.cmd)
             )
             quoted_parts = [
                 shlex.quote(binary_path),
