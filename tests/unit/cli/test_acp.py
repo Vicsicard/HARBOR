@@ -7,6 +7,7 @@ from typer.testing import CliRunner
 from harbor.cli.acp import (
     _build_registry_job_config,
     _extract_registry_agent_ids,
+    _fetch_json,
     _parse_registry_spec,
     _resolve_registry_entry,
     _select_registry_agent_ids,
@@ -15,6 +16,31 @@ from harbor.cli.acp import (
 from harbor.cli.main import app
 
 runner = CliRunner()
+
+
+def test_fetch_json_uses_bounded_timeout(monkeypatch):
+    captured = {}
+
+    class _Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+        def read(self):
+            return b'{"ok": true}'
+
+    def _fake_urlopen(request, timeout):
+        captured["request"] = request
+        captured["timeout"] = timeout
+        return _Response()
+
+    monkeypatch.setattr("harbor.cli.acp.urlopen", _fake_urlopen)
+
+    assert _fetch_json("https://example.com/agent.json") == {"ok": True}
+    assert captured["request"].full_url == "https://example.com/agent.json"
+    assert captured["timeout"] == 30.0
 
 
 def test_extract_registry_agent_ids_ignores_non_agent_json_entries():

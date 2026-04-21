@@ -26,6 +26,7 @@ _ACP_REGISTRY_OWNER = "agentclientprotocol"
 _ACP_REGISTRY_REPO = "registry"
 _DEFAULT_REGISTRY_REF = "main"
 _DEFAULT_REGISTRY_CACHE_DIR = Path(".cache/acp-registry")
+_DEFAULT_FETCH_TIMEOUT_SEC = 30.0
 
 
 def _github_request_headers() -> dict[str, str]:
@@ -41,7 +42,7 @@ def _github_request_headers() -> dict[str, str]:
 
 def _fetch_json(url: str) -> Any:
     request = Request(url, headers=_github_request_headers())
-    with urlopen(request) as response:
+    with urlopen(request, timeout=_DEFAULT_FETCH_TIMEOUT_SEC) as response:
         return json.loads(response.read().decode("utf-8"))
 
 

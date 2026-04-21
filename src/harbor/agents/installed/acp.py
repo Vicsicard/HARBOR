@@ -310,7 +310,6 @@ class AcpAgent(BaseInstalledAgent):
         authenticate_method_id: str | None = None,
         auth_policy: AuthPolicy | str = "auto",
         target_platform: str | None = None,
-        terminal_output_byte_limit: int = 1_000_000,
         *args,
         **kwargs,
     ):
@@ -323,7 +322,6 @@ class AcpAgent(BaseInstalledAgent):
         self._authenticate_method_id = authenticate_method_id
         self._auth_policy = _parse_auth_policy(auth_policy)
         self._target_platform = target_platform
-        self._terminal_output_byte_limit = terminal_output_byte_limit
         self._version = self._registry_entry.version
         self._selected_distribution_kind: DistributionKind | None = None
         self._last_instruction: str | None = None
@@ -1076,9 +1074,6 @@ rm -f "$tmp_archive"
             "HARBOR_ACP_AUTH_POLICY": self._auth_policy,
             "HARBOR_ACP_AGENT_ID": self._registry_entry.id,
             "HARBOR_ACP_AGENT_VERSION": self._registry_entry.version,
-            "HARBOR_ACP_TERMINAL_OUTPUT_BYTE_LIMIT": str(
-                self._terminal_output_byte_limit
-            ),
         }
         if self._authenticate_method_id:
             env["HARBOR_ACP_AUTHENTICATE_METHOD_ID"] = self._authenticate_method_id

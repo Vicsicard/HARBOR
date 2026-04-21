@@ -632,3 +632,4 @@ class TestAcpAgentRun:
         assert env["HARBOR_ACP_AUTH_POLICY"] == "explicit"
         assert env["HARBOR_ACP_AUTHENTICATE_METHOD_ID"] == "openai-api-key"
         assert env["HARBOR_ACP_REQUESTED_MODEL"] == "openai/gpt-5.4"
+        assert "HARBOR_ACP_TERMINAL_OUTPUT_BYTE_LIMIT" not in env
