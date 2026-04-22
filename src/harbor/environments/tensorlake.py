@@ -21,7 +21,7 @@ from tenacity import (
     wait_exponential,
 )
 
-from harbor.environments.base import BaseEnvironment, ExecResult
+from harbor.environments.base import BaseEnvironment, ExecResult, OutputCallback
 from harbor.models.environment_type import EnvironmentType
 from harbor.models.task.config import EnvironmentConfig
 from harbor.models.trial.paths import EnvironmentPaths, TrialPaths
@@ -1316,11 +1316,14 @@ class TensorLakeEnvironment(BaseEnvironment):
         env: dict[str, str] | None = None,
         timeout_sec: int | None = None,
         user: str | int | None = None,
-        discard_stdout: bool = False,
+        on_output: OutputCallback | None = None,
     ) -> ExecResult:
+        # on_output: accepted for signature compat; stream not available in
+        # this mode. TensorLake's SDK buffers stdout/stderr in-memory.
         self._assert_sandbox()
         user = self._resolve_user(user)
         env = self._merge_env(env)
+        discard_stdout = False
 
         # Strip apt version pins (pkg=X.Y.Z-os1) from any apt install command.
         # This covers solve.sh oracle scripts that pin Ubuntu/Debian-specific versions
