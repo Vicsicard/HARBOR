@@ -3,8 +3,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import codecs
+import contextlib
 import json
 import os
+import signal
+import uuid
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -18,17 +23,27 @@ from acp.schema import (
     AuthCapabilities,
     AvailableCommandsUpdate,
     ClientCapabilities,
+    CreateTerminalResponse,
     ConfigOptionUpdate,
     CurrentModeUpdate,
     DeniedOutcome,
     EnvVarAuthMethod,
+    EnvVariable,
+    FileSystemCapabilities,
+    KillTerminalResponse,
+    ReadTextFileResponse,
+    ReleaseTerminalResponse,
     RequestPermissionResponse,
     SessionInfoUpdate,
+    TerminalExitStatus,
+    TerminalOutputResponse,
     ToolCall,
     ToolCallProgress,
     ToolCallStart,
     UsageUpdate,
     UserMessageChunk,
+    WaitForTerminalExitResponse,
+    WriteTextFileResponse,
 )
 
 
@@ -46,6 +61,48 @@ def _jsonable(value: Any) -> Any:
 
 def _request_error_payload(exc: RequestError) -> dict[str, Any]:
     return {"code": exc.code, "message": str(exc), "data": exc.data}
+
+
+def _truncate_text_to_last_bytes(text: str, byte_limit: int) -> tuple[str, bool]:
+    if byte_limit < 0:
+        raise ValueError("byte_limit must be non-negative")
+
+    encoded = text.encode("utf-8")
+    if len(encoded) <= byte_limit:
+        return text, False
+    if byte_limit == 0:
+        return "", True
+
+    retained = encoded[-byte_limit:]
+    max_offset = min(4, len(retained))
+    for offset in range(max_offset):
+        candidate = retained[offset:]
+        try:
+            return candidate.decode("utf-8"), True
+        except UnicodeDecodeError:
+            continue
+    return retained.decode("utf-8", errors="ignore"), True
+
+
+def _signal_name(return_code: int | None) -> str | None:
+    if return_code is None or return_code >= 0:
+        return None
+
+    signum = -return_code
+    with contextlib.suppress(ValueError):
+        return signal.Signals(signum).name
+    return str(signum)
+
+
+def _terminal_exit_status(
+    process: asyncio.subprocess.Process,
+) -> TerminalExitStatus | None:
+    if process.returncode is None:
+        return None
+    return TerminalExitStatus(
+        exit_code=process.returncode if process.returncode >= 0 else None,
+        signal=_signal_name(process.returncode),
+    )
 
 
 def _append_unique(values: list[str], value: str | None) -> None:
@@ -138,6 +195,27 @@ def _resolve_authenticate_method_id(
     return None
 
 
+@dataclass
+class _TerminalState:
+    session_id: str
+    process: asyncio.subprocess.Process
+    output_byte_limit: int | None
+    output: str = ""
+    truncated: bool = False
+    reader_task: asyncio.Task[None] | None = None
+
+    def append_output(self, chunk: str) -> None:
+        if not chunk:
+            return
+        self.output += chunk
+        if self.output_byte_limit is None:
+            return
+        self.output, was_truncated = _truncate_text_to_last_bytes(
+            self.output, self.output_byte_limit
+        )
+        self.truncated = self.truncated or was_truncated
+
+
 class HarborAcpClient(Client):
     def __init__(
         self,
@@ -150,6 +228,7 @@ class HarborAcpClient(Client):
         self.permissions_requested = 0
         self.latest_usage_update: dict[str, Any] | None = None
         self.latest_session_info_update: dict[str, Any] | None = None
+        self._terminals: dict[str, _TerminalState] = {}
 
     def _record(self, event_type: str, payload: Any) -> None:
         entry = {"event_type": event_type, "payload": _jsonable(payload)}
@@ -158,6 +237,52 @@ class HarborAcpClient(Client):
 
     def on_connect(self, conn: Any) -> None:
         self._record("on_connect", {"connection": type(conn).__name__})
+
+    def _validate_absolute_path(self, path: str, method: str) -> Path:
+        resolved_path = Path(path)
+        if not resolved_path.is_absolute():
+            raise RequestError.invalid_params(
+                {
+                    "method": method,
+                    "message": "ACP paths must be absolute",
+                    "path": path,
+                }
+            )
+        return resolved_path
+
+    def _get_terminal(self, session_id: str, terminal_id: str) -> _TerminalState:
+        terminal = self._terminals.get(terminal_id)
+        if terminal is None or terminal.session_id != session_id:
+            raise RequestError.resource_not_found(terminal_id)
+        return terminal
+
+    async def _drain_terminal_output(self, terminal_id: str) -> None:
+        terminal = self._terminals.get(terminal_id)
+        if terminal is None or terminal.process.stdout is None:
+            return
+
+        decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+        try:
+            while True:
+                chunk = await terminal.process.stdout.read(4096)
+                if not chunk:
+                    break
+                text = decoder.decode(chunk)
+                if text:
+                    terminal.append_output(text)
+
+            remainder = decoder.decode(b"", final=True)
+            if remainder:
+                terminal.append_output(remainder)
+        except Exception as exc:
+            self._record(
+                "terminal_output_error",
+                {
+                    "terminal_id": terminal_id,
+                    "error": {"type": type(exc).__name__, "message": str(exc)},
+                },
+            )
+            raise
 
     async def request_permission(
         self, options: list[Any], session_id: str, tool_call: ToolCall, **kwargs: Any
@@ -228,6 +353,245 @@ class HarborAcpClient(Client):
         ):
             return
 
+    async def write_text_file(
+        self, content: str, path: str, session_id: str, **kwargs: Any
+    ) -> WriteTextFileResponse | None:
+        target_path = self._validate_absolute_path(path, "fs/write_text_file")
+        self._record(
+            "write_text_file",
+            {
+                "session_id": session_id,
+                "path": str(target_path),
+                "content_length": len(content),
+            },
+        )
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        target_path.write_text(content, encoding="utf-8")
+        return WriteTextFileResponse()
+
+    async def read_text_file(
+        self,
+        path: str,
+        session_id: str,
+        limit: int | None = None,
+        line: int | None = None,
+        **kwargs: Any,
+    ) -> ReadTextFileResponse:
+        target_path = self._validate_absolute_path(path, "fs/read_text_file")
+        if line is not None and line < 1:
+            raise RequestError.invalid_params(
+                {
+                    "method": "fs/read_text_file",
+                    "message": "line must be >= 1",
+                    "line": line,
+                }
+            )
+        if limit is not None and limit < 0:
+            raise RequestError.invalid_params(
+                {
+                    "method": "fs/read_text_file",
+                    "message": "limit must be >= 0",
+                    "limit": limit,
+                }
+            )
+
+        self._record(
+            "read_text_file",
+            {
+                "session_id": session_id,
+                "path": str(target_path),
+                "line": line,
+                "limit": limit,
+            },
+        )
+        try:
+            content = target_path.read_text(encoding="utf-8")
+        except FileNotFoundError as exc:
+            raise RequestError.resource_not_found(str(target_path)) from exc
+
+        if line is not None or limit is not None:
+            lines = content.splitlines(keepends=True)
+            start_index = 0 if line is None else line - 1
+            end_index = None if limit is None else start_index + limit
+            content = "".join(lines[start_index:end_index])
+
+        return ReadTextFileResponse(content=content)
+
+    async def create_terminal(
+        self,
+        command: str,
+        session_id: str,
+        args: list[str] | None = None,
+        cwd: str | None = None,
+        env: list[EnvVariable] | None = None,
+        output_byte_limit: int | None = None,
+        **kwargs: Any,
+    ) -> CreateTerminalResponse:
+        if not command.strip():
+            raise RequestError.invalid_params(
+                {"method": "terminal/create", "message": "command cannot be empty"}
+            )
+        if output_byte_limit is not None and output_byte_limit < 0:
+            raise RequestError.invalid_params(
+                {
+                    "method": "terminal/create",
+                    "message": "outputByteLimit must be >= 0",
+                    "outputByteLimit": output_byte_limit,
+                }
+            )
+
+        working_dir = (
+            Path.cwd()
+            if cwd is None
+            else self._validate_absolute_path(cwd, "terminal/create")
+        )
+        if not working_dir.exists():
+            raise RequestError.resource_not_found(str(working_dir))
+
+        env_vars = dict(os.environ)
+        for env_var in env or []:
+            env_vars[env_var.name] = env_var.value
+
+        terminal_id = f"term_{uuid.uuid4().hex}"
+        self._record(
+            "create_terminal",
+            {
+                "session_id": session_id,
+                "terminal_id": terminal_id,
+                "command": command,
+                "args": args or [],
+                "cwd": str(working_dir),
+                "env": env or [],
+                "output_byte_limit": output_byte_limit,
+            },
+        )
+        try:
+            process = await asyncio.create_subprocess_exec(
+                command,
+                *(args or []),
+                cwd=str(working_dir),
+                env=env_vars,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+            )
+        except FileNotFoundError as exc:
+            raise RequestError.resource_not_found(command) from exc
+        except OSError as exc:
+            raise RequestError.internal_error(
+                {
+                    "method": "terminal/create",
+                    "message": str(exc),
+                    "command": command,
+                }
+            ) from exc
+
+        terminal = _TerminalState(
+            session_id=session_id,
+            process=process,
+            output_byte_limit=output_byte_limit,
+        )
+        terminal.reader_task = asyncio.create_task(
+            self._drain_terminal_output(terminal_id)
+        )
+        self._terminals[terminal_id] = terminal
+        return CreateTerminalResponse(terminal_id=terminal_id)
+
+    async def terminal_output(
+        self, session_id: str, terminal_id: str, **kwargs: Any
+    ) -> TerminalOutputResponse:
+        terminal = self._get_terminal(session_id, terminal_id)
+        response = TerminalOutputResponse(
+            output=terminal.output,
+            truncated=terminal.truncated,
+            exit_status=_terminal_exit_status(terminal.process),
+        )
+        self._record(
+            "terminal_output",
+            {
+                "session_id": session_id,
+                "terminal_id": terminal_id,
+                "truncated": response.truncated,
+                "has_exit_status": response.exit_status is not None,
+                "output_length": len(response.output),
+            },
+        )
+        return response
+
+    async def wait_for_terminal_exit(
+        self, session_id: str, terminal_id: str, **kwargs: Any
+    ) -> WaitForTerminalExitResponse:
+        terminal = self._get_terminal(session_id, terminal_id)
+        await terminal.process.wait()
+        if terminal.reader_task is not None:
+            await terminal.reader_task
+
+        exit_status = _terminal_exit_status(terminal.process)
+        if exit_status is None:
+            raise RequestError.internal_error(
+                {
+                    "method": "terminal/wait_for_exit",
+                    "message": "Terminal exited without a final status",
+                    "terminalId": terminal_id,
+                }
+            )
+
+        self._record(
+            "wait_for_terminal_exit",
+            {
+                "session_id": session_id,
+                "terminal_id": terminal_id,
+                "exit_code": exit_status.exit_code,
+                "signal": exit_status.signal,
+            },
+        )
+        return WaitForTerminalExitResponse(
+            exit_code=exit_status.exit_code,
+            signal=exit_status.signal,
+        )
+
+    async def kill_terminal(
+        self, session_id: str, terminal_id: str, **kwargs: Any
+    ) -> KillTerminalResponse | None:
+        terminal = self._get_terminal(session_id, terminal_id)
+        if terminal.process.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                terminal.process.kill()
+            await terminal.process.wait()
+        if terminal.reader_task is not None:
+            await terminal.reader_task
+
+        self._record(
+            "kill_terminal",
+            {
+                "session_id": session_id,
+                "terminal_id": terminal_id,
+                "exit_status": _terminal_exit_status(terminal.process),
+            },
+        )
+        return KillTerminalResponse()
+
+    async def release_terminal(
+        self, session_id: str, terminal_id: str, **kwargs: Any
+    ) -> ReleaseTerminalResponse | None:
+        terminal = self._get_terminal(session_id, terminal_id)
+        if terminal.process.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                terminal.process.kill()
+            await terminal.process.wait()
+        if terminal.reader_task is not None:
+            await terminal.reader_task
+
+        self._record(
+            "release_terminal",
+            {
+                "session_id": session_id,
+                "terminal_id": terminal_id,
+                "exit_status": _terminal_exit_status(terminal.process),
+            },
+        )
+        self._terminals.pop(terminal_id, None)
+        return ReleaseTerminalResponse()
+
     async def ext_method(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
         self._record("ext_method", {"method": method, "params": params})
         raise RequestError.method_not_found(method)
@@ -283,6 +647,11 @@ async def run(argv: list[str] | None = None) -> int:
                 protocol_version=PROTOCOL_VERSION,
                 client_capabilities=ClientCapabilities(
                     auth=AuthCapabilities(terminal=False),
+                    fs=FileSystemCapabilities(
+                        read_text_file=True,
+                        write_text_file=True,
+                    ),
+                    terminal=True,
                 ),
             )
             summary["initialize"] = _jsonable(initialize_response)
