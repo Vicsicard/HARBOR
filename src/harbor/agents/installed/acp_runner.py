@@ -574,12 +574,12 @@ class HarborAcpClient(Client):
         self, session_id: str, terminal_id: str, **kwargs: Any
     ) -> ReleaseTerminalResponse | None:
         terminal = self._get_terminal(session_id, terminal_id)
-        if terminal.process.returncode is None:
-            with contextlib.suppress(ProcessLookupError):
-                terminal.process.kill()
-            await terminal.process.wait()
-        if terminal.reader_task is not None:
+        if terminal.process.returncode is not None and terminal.reader_task is not None:
             await terminal.reader_task
+
+        terminal.output = ""
+        terminal.truncated = False
+        terminal.output_byte_limit = 0
 
         self._record(
             "release_terminal",

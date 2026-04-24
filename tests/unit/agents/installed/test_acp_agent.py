@@ -251,6 +251,29 @@ class TestAcpAgentPostRun:
             == "gpt-5.4/medium"
         )
 
+    def test_populate_context_exposes_runner_error_in_metadata(self, temp_dir):
+        agent = AcpAgent(logs_dir=temp_dir, registry_entry=REGISTRY_ENTRY)
+        summary_path = temp_dir / "acp-summary.json"
+        summary_path.write_text(
+            json.dumps(
+                {
+                    "error": {
+                        "type": "RuntimeError",
+                        "message": "agent failed to start",
+                    }
+                }
+            )
+        )
+
+        context = AgentContext()
+        agent.populate_context_post_run(context)
+
+        assert context.metadata is not None
+        assert context.metadata["acp"]["error"] == {
+            "type": "RuntimeError",
+            "message": "agent failed to start",
+        }
+
     def test_populate_context_writes_trajectory_from_acp_events(self, temp_dir):
         agent = AcpAgent(
             logs_dir=temp_dir,

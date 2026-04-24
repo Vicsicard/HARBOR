@@ -1027,6 +1027,7 @@ rm -f "$tmp_archive"
                     "initialize": summary.get("initialize"),
                     "agent_info": summary.get("agent_info"),
                     "auth_methods": summary.get("auth_methods"),
+                    "error": summary.get("error"),
                     "prompt_response": summary.get("prompt_response"),
                     "latest_usage_update": usage_update or None,
                     "selected_distribution": self._selected_distribution_kind,
