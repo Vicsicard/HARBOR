@@ -53,10 +53,13 @@ tensorlake = ["tensorlake==0.4.45"]
 gke = ["kubernetes>=32.0.0"]
 cloud = ["harbor[e2b]", "harbor[daytona]", "harbor[islo]", "harbor[modal]", "harbor[runloop]", "harbor[gke]", "harbor[tensorlake]"]
 
-all = ["harbor[cloud]", "harbor[tinker]"]
+all = ["harbor[cloud]", "harbor[tinker]", "harbor[dspy]"]
 tinker = [
     "tinker>=0.14.0",
     "tinker-cookbook>=0.1.0",
+]
+dspy = [
+    "dspy>=2.6.0",
 ]
 
 [dependency-groups]
