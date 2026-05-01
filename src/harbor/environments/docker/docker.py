@@ -151,6 +151,7 @@ class DockerEnvironment(BaseEnvironment):
         task_env_config: EnvironmentConfig,
         keep_containers: bool = False,
         mounts_json: list[ServiceVolumeConfig] | None = None,
+        extra_compose_paths: list[Path] | None = None,
         *args,
         **kwargs,
     ):
@@ -164,6 +165,10 @@ class DockerEnvironment(BaseEnvironment):
         )
 
         self._keep_containers = keep_containers
+        self._extra_compose_paths = [
+            path if isinstance(path, Path) else Path(path)
+            for path in (extra_compose_paths or [])
+        ]
         self._is_windows_container = task_env_config.os == TaskOS.WINDOWS
         self._env_paths = (
             EnvironmentPaths.for_windows()
@@ -291,6 +296,8 @@ class DockerEnvironment(BaseEnvironment):
 
         if self._environment_docker_compose_path.exists():
             paths.append(self._environment_docker_compose_path)
+
+        paths.extend(self._extra_compose_paths)
 
         if self._mounts_compose_path:
             paths.append(self._mounts_compose_path)
