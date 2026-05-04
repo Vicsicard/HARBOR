@@ -1,0 +1,26 @@
+schema_version = "1.0"
+
+[task]
+name = "evoeval/{task_name}"
+authors = [
+    { name = "Chunqiu Steven Xia" },
+    { name = "Yinlin Deng" },
+    { name = "Lingming Zhang" },
+]
+keywords = ["python", "programming", "evoeval", "evoeval_difficult"]
+
+[metadata]
+difficulty = "hard"
+category = "code-generation"
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096

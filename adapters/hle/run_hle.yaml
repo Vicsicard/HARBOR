@@ -13,6 +13,10 @@ agents:
 # agents:
 #   - name: claude-code
 #     model_name: claude-sonnet-4-5-20250929
+#
+# Parity configuration:
+# - name: claude-code
+#   model_name: claude-haiku-4-5
 
 environment:
   type: docker

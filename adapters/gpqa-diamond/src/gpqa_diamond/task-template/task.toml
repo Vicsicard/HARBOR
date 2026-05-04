@@ -1,0 +1,31 @@
+schema_version = "1.0"
+
+[task]
+name = "idavidrein/{task_name}"
+authors = [
+  { name = "David Rein", email = "idavidrein@gmail.com" },
+  { name = "Betty Li Hou" },
+  { name = "Asa Cooper Stickland" },
+  { name = "Jackson Petty" },
+  { name = "Richard Yuanzhe Pang" },
+  { name = "Julien Dirani" },
+  { name = "Julian Michael" },
+  { name = "Samuel R. Bowman" },
+]
+keywords = {keywords}
+
+[metadata]
+difficulty = "difficult"
+category = "reasoning"
+
+[verifier]
+timeout_sec = 3600.0
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 300.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096

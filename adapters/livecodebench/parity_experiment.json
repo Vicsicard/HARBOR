@@ -10,12 +10,15 @@
     "notes": "100 tasks of release_v6, averaged over 4 trials; Original → TB parity",
     "original_parity_repo": "https://github.com/audreycs/terminal-bench",
     "adapter_pr": [
-      "https://github.com/laude-institute/terminal-bench/pull/827"
+      "https://github.com/laude-institute/terminal-bench/pull/827",
+      "https://github.com/harbor-framework/harbor/pull/1430"
     ],
     "dataset_pr": [
       "https://github.com/laude-institute/terminal-bench-datasets/pull/14"
     ],
-    "parity_pr": [],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/28"
+    ],
     "metrics": [
       {
         "benchmark_name": "LiveCodeBench (Original vs TB)",
@@ -48,12 +51,15 @@
     "notes": "100 tasks of release_v6, averaged over 4 trials; TB → Harbor parity",
     "original_parity_repo": "https://github.com/audreycs/harbor",
     "adapter_pr": [
-      "https://github.com/laude-institute/harbor/pull/88"
+      "https://github.com/harbor-framework/harbor/pull/88",
+      "https://github.com/harbor-framework/harbor/pull/1430"
     ],
     "dataset_pr": [
       "https://github.com/laude-institute/harbor-datasets/pull/2"
     ],
-    "parity_pr": [],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/28"
+    ],
     "metrics": [
       {
         "benchmark_name": "LiveCodeBench (TB vs Harbor)",

@@ -1,0 +1,31 @@
+schema_version = "1.0"
+
+[task]
+name = "ai4math/{task_name}"
+authors = [
+    { name = "Jiayi Sheng" },
+    { name = "Luna Lyu" },
+    { name = "Jikai Jin" },
+    { name = "Tony Xia" },
+    { name = "Alex Gu" },
+    { name = "James Zou" },
+    { name = "Pan Lu" },
+]
+keywords = {keywords}
+
+[metadata]
+difficulty = "difficult"
+category = "math reasoning"
+
+[verifier]
+timeout_sec = 3600.0
+env = { OPENAI_API_KEY = "${OPENAI_API_KEY}" }
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
