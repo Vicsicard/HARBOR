@@ -1,16 +1,21 @@
 import asyncio
+from collections.abc import Sequence
 import logging
 import shlex
 import time
 import warnings
 from abc import ABC, abstractmethod
 from pathlib import Path, PurePath
-from collections.abc import Sequence
 
 from pydantic import BaseModel
 
 from harbor.environments.capabilities import EnvironmentCapabilities
-from harbor.models.task.config import EnvironmentConfig, HealthcheckConfig, TaskOS
+from harbor.models.task.config import (
+    EnvironmentConfig,
+    HealthcheckConfig,
+    InternetAccess,
+    TaskOS,
+)
 from harbor.models.trial.paths import EnvironmentPaths, TrialPaths
 from harbor.utils.env import resolve_env_vars
 from harbor.utils.logger import logger as global_logger
@@ -309,11 +314,11 @@ class BaseEnvironment(ABC):
             ValueError: If internet isolation is requested but not supported.
         """
         if (
-            not self.task_env_config.allow_internet
+            self.task_env_config.internet == InternetAccess.FORBIDDEN
             and not self.capabilities.disable_internet
         ):
             raise ValueError(
-                f"allow_internet=False is not supported by {self.type()} environment."
+                f"internet='forbidden' is not supported by {self.type()} environment."
             )
 
     def _validate_windows_support(self):
