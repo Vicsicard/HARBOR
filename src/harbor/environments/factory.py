@@ -236,6 +236,7 @@ class EnvironmentFactory:
             "override_gpus": config.override_gpus,
             "suppress_override_warnings": config.suppress_override_warnings,
             "mounts_json": config.mounts_json,
+            "extra_compose_paths": config.extra_compose_paths,
             "persistent_env": config.env,
             **config.kwargs,
             **kwargs,
