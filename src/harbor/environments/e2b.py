@@ -9,10 +9,10 @@ from harbor.environments.capabilities import EnvironmentCapabilities
 from harbor.models.environment_type import EnvironmentType
 from harbor.models.task.config import EnvironmentConfig
 from harbor.models.trial.paths import EnvironmentPaths, TrialPaths
+from harbor.utils.dir_hash import hash_directory
 from harbor.utils.optional_import import MissingExtraError
 
 try:
-    from dirhash import dirhash
     from dockerfile_parse import DockerfileParser
     from e2b import AsyncSandbox, AsyncTemplate, FileType, Template
     from e2b.sandbox.commands.command_handle import CommandExitException
@@ -72,7 +72,7 @@ class E2BEnvironment(BaseEnvironment):
         )
 
         self._sandbox: AsyncSandbox | None = None
-        self._template_name = f"{environment_name}__{dirhash(self.environment_dir, 'sha256')[:8]}".replace(
+        self._template_name = f"{environment_name}__{hash_directory(self.environment_dir, 'sha256')[:8]}".replace(
             "/", "__"
         ).replace(".", "-")
 
