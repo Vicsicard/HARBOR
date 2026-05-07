@@ -1,18 +1,35 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from harbor.utils import traces_utils
 from harbor.utils.traces_utils import collect_conversations_from_trial
 
 
-def _write_basic_trajectory(trial_dir: Path) -> None:
+class _NoAtifCustomAgent:
+    SUPPORTS_ATIF = False
+
+
+def _write_basic_trajectory(trial_dir: Path, agent_name: str = "terminus-2") -> None:
     agent_dir = trial_dir / "agent"
     agent_dir.mkdir(parents=True, exist_ok=True)
     trajectory = {
-        "agent": {"name": "terminus-2", "model_name": "test-model"},
+        "schema_version": "ATIF-v1.6",
+        "session_id": "session-123",
+        "agent": {
+            "name": agent_name,
+            "version": "1.0.0",
+            "model_name": "test-model",
+        },
         "steps": [
-            {"source": "system", "message": "Task instructions."},
             {
+                "step_id": 1,
+                "source": "system",
+                "message": "Task instructions.",
+            },
+            {
+                "step_id": 2,
                 "source": "agent",
                 "message": "All done.",
                 "observation": {"results": [{"content": "output"}]},
@@ -32,6 +49,37 @@ def _base_run_meta(trial_name: str) -> dict:
         "trial_name": trial_name,
         "run_id": "test-run",
     }
+
+
+def _write_result_json(
+    trial_dir: Path,
+    *,
+    trial_name: str,
+    agent_name: str | None,
+    import_path: str | None = None,
+    runtime_agent_name: str | None = None,
+) -> None:
+    payload = {
+        "task_name": "test-task",
+        "trial_name": trial_name,
+        "started_at": "2024-01-01T00:00:00Z",
+        "config": {
+            "job_name": "test-job",
+            "agent": {
+                "name": agent_name,
+                "import_path": import_path,
+                "model_name": "test-model",
+            },
+        },
+        "agent_info": {
+            "name": runtime_agent_name,
+            "model_info": {
+                "name": "test-model",
+                "provider": "test-provider",
+            },
+        },
+    }
+    (trial_dir / "result.json").write_text(json.dumps(payload))
 
 
 def test_collect_conversations_includes_reward(tmp_path):
@@ -88,3 +136,78 @@ def test_collect_conversations_prefers_exception(tmp_path):
     )
     assert conversations
     assert conversations[0]["result"] == "AgentTimeoutError"
+
+
+def test_load_run_metadata_falls_back_to_runtime_agent_name(tmp_path):
+    trial_dir = tmp_path / "trial"
+    trial_dir.mkdir()
+    _write_result_json(
+        trial_dir,
+        trial_name="trial-custom__ABC",
+        agent_name=None,
+        import_path="examples.agents.marker_agent:MarkerAgent",
+        runtime_agent_name="marker-agent",
+    )
+
+    traces_utils._RESULT_JSON_CACHE.clear()
+    run_meta = traces_utils.load_run_metadata(trial_dir)
+
+    assert run_meta["agent_name"] == "marker-agent"
+    assert run_meta["agent_import_path"] == "examples.agents.marker_agent:MarkerAgent"
+
+
+def test_load_run_metadata_falls_back_to_import_path(tmp_path):
+    trial_dir = tmp_path / "trial"
+    trial_dir.mkdir()
+    _write_result_json(
+        trial_dir,
+        trial_name="trial-custom__ABC",
+        agent_name=None,
+        import_path="examples.agents.marker_agent:MarkerAgent",
+        runtime_agent_name=None,
+    )
+
+    traces_utils._RESULT_JSON_CACHE.clear()
+    run_meta = traces_utils.load_run_metadata(trial_dir)
+
+    assert run_meta["agent_name"] == "examples.agents.marker_agent:MarkerAgent"
+    assert run_meta["agent_import_path"] == "examples.agents.marker_agent:MarkerAgent"
+
+
+def test_export_traces_supports_custom_import_path_agents(tmp_path):
+    trial_dir = tmp_path / "trial"
+    trial_dir.mkdir()
+    _write_basic_trajectory(trial_dir, agent_name="marker-agent")
+    _write_result_json(
+        trial_dir,
+        trial_name="trial-custom__ABC",
+        agent_name=None,
+        import_path="examples.agents.marker_agent:MarkerAgent",
+        runtime_agent_name="marker-agent",
+    )
+
+    traces_utils._RESULT_JSON_CACHE.clear()
+    dataset = traces_utils.export_traces(trial_dir, recursive=False)
+    rows = [dict(row) for row in dataset]
+
+    assert len(rows) == 1
+    assert rows[0]["agent"] == "marker-agent"
+    assert rows[0]["trial_name"] == "trial-custom__ABC"
+
+
+def test_export_traces_prefers_import_path_over_runtime_agent_name(tmp_path):
+    trial_dir = tmp_path / "trial"
+    trial_dir.mkdir()
+    _write_basic_trajectory(trial_dir, agent_name="marker-agent")
+    _write_result_json(
+        trial_dir,
+        trial_name="trial-custom__ABC",
+        agent_name=None,
+        import_path="tests.unit.test_traces_utils_result:_NoAtifCustomAgent",
+        runtime_agent_name="codex",
+    )
+
+    traces_utils._RESULT_JSON_CACHE.clear()
+
+    with pytest.raises(NotImplementedError):
+        traces_utils.export_traces(trial_dir, recursive=False)

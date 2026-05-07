@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib
 import json
 import os
 from pathlib import Path
@@ -71,6 +72,21 @@ def _read_json_cached(path: Path) -> Any:
         data = None
     _RESULT_JSON_CACHE[resolved] = data
     return data
+
+
+def _get_agent_cfg(config: Dict[str, Any]) -> Dict[str, Any]:
+    """Extract the primary agent config from trial result metadata."""
+    agent_cfg = config.get("agent")
+    if isinstance(agent_cfg, dict):
+        return agent_cfg
+
+    agents_cfg = config.get("agents")
+    if isinstance(agents_cfg, list) and agents_cfg:
+        first_agent = agents_cfg[0]
+        if isinstance(first_agent, dict):
+            return first_agent
+
+    return {}
 
 
 # --------------------
@@ -226,21 +242,15 @@ def _normalize_run_metadata(raw: Dict[str, Any]) -> Dict[str, Any]:
         return value if isinstance(value, dict) else {}
 
     config = _as_dict(raw.get("config"))
-
-    agent_cfg: Dict[str, Any] = {}
-    if isinstance(config.get("agent"), dict):
-        agent_cfg = config["agent"]
-    elif isinstance(config.get("agents"), list) and config["agents"]:
-        first_agent = config["agents"][0]
-        if isinstance(first_agent, dict):
-            agent_cfg = first_agent
-
+    agent_cfg = _get_agent_cfg(config)
     agent_info = _as_dict(raw.get("agent_info"))
     model_info = _as_dict(agent_info.get("model_info"))
+    agent_import_path = agent_cfg.get("import_path")
 
     agent_name = (
         agent_cfg.get("name")
         or agent_info.get("name")
+        or agent_import_path
         or config.get("agent_name")
         or raw.get("agent_name")
         or "unknown-agent"
@@ -282,6 +292,7 @@ def _normalize_run_metadata(raw: Dict[str, Any]) -> Dict[str, Any]:
 
     return {
         "agent_name": agent_name,
+        "agent_import_path": agent_import_path,
         "model_name": model_name,
         "model_provider": model_provider,
         "start_time": start_time,
@@ -312,6 +323,35 @@ def _load_result_data(trial_dir: Path) -> Dict[str, Any] | None:
         return None
     data = _read_json_cached(result_path)
     return data if isinstance(data, dict) else None
+
+
+def _supports_atif_from_import_path(import_path: str | None) -> bool:
+    """Resolve a custom agent import path and return SUPPORTS_ATIF when possible."""
+    if not import_path or ":" not in import_path:
+        return False
+
+    try:
+        module_path, class_name = import_path.rsplit(":", 1)
+        module = importlib.import_module(module_path)
+        agent_class = getattr(module, class_name)
+    except Exception:
+        return False
+
+    return bool(getattr(agent_class, "SUPPORTS_ATIF", False))
+
+
+def _supports_atif_export(run_meta: Dict[str, Any]) -> bool:
+    """Return whether a trial has enough metadata/artifacts for ATIF trace export."""
+    import_path = run_meta.get("agent_import_path")
+    if isinstance(import_path, str) and import_path:
+        return _supports_atif_from_import_path(import_path)
+
+    agent_name = run_meta["agent_name"]
+    if isinstance(agent_name, str) and agent_name in AgentName.values():
+        agent_class = AgentFactory._AGENT_MAP.get(AgentName(agent_name))
+        return bool(agent_class and agent_class.SUPPORTS_ATIF)
+
+    return False
 
 
 def _load_job_result_data(trial_dir: Path) -> Dict[str, Any] | None:
@@ -1226,13 +1266,12 @@ def export_traces(
                     print(f"[traces] Skipping {trial_dir.name}: {exc}")
                 continue
             agent_name = run_meta["agent_name"]
+            agent_label = run_meta.get("agent_import_path") or agent_name
 
             # Check if agent supports ATIF trajectory format
-            agent_enum = AgentName(agent_name)
-            agent_class = AgentFactory._AGENT_MAP.get(agent_enum)
-            if agent_class is None or not agent_class.SUPPORTS_ATIF:
+            if not _supports_atif_export(run_meta):
                 raise NotImplementedError(
-                    f"{agent_name} does not support Harbor's trajectory format (ATIF), cannot export traces"
+                    f"{agent_label} does not support Harbor's trajectory format (ATIF), cannot export traces"
                 )
 
             # Optional trial-level success/failure filter based on result.json
