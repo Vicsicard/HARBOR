@@ -13,6 +13,7 @@ from textwrap import dedent
 from typing import Callable, Iterable, List, Optional, Tuple
 
 from datasets import load_dataset
+
 from .utils import (
     get_docker_image_name,
     read_text,
@@ -100,6 +101,7 @@ class HarborTaskPaths:
         self.solution_dir.mkdir(parents=True, exist_ok=True)
 
         self.test_sh_path = self.tests_dir / "test.sh"
+        self.apply_test_patch_path = self.tests_dir / "apply_test_patch.py"
         self.config_json_path = self.tests_dir / "config.json"
         self.dockerfile_path = self.environment_dir / "Dockerfile"
         self.solve_sh_path = self.solution_dir / "solve.sh"
@@ -209,6 +211,7 @@ class SWEBenchProAdapter:
         self.t_instruction = self.template_dir / "instruction.md"
         self.t_config = self.template_dir / "task.toml"
         self.t_test_sh = self.template_dir / "test.sh"  # Now using the new wrapper
+        self.t_apply_test_patch = self.template_dir / "apply_test_patch.py"
         self.t_dockerfile = self.template_dir / "Dockerfile"
         self.t_solve = self.template_dir / "solve.sh"
 
@@ -332,6 +335,10 @@ class SWEBenchProAdapter:
         test_sh = test_sh_tpl  # No template variables needed anymore
         paths.test_sh_path.write_text(test_sh)
         paths.test_sh_path.chmod(0o755)
+
+        # tests/apply_test_patch.py - Applied at verify time before run_script.sh
+        # to install the gold test files onto the agent's working tree.
+        paths.apply_test_patch_path.write_text(read_text(self.t_apply_test_patch))
 
         # Copy official run_script.sh and parser.py from run_scripts directory
         instance_scripts_dir = self.run_scripts_dir / rec.instance_id
