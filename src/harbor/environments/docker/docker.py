@@ -1,5 +1,4 @@
 import asyncio
-import asyncio.subprocess
 import json
 import os
 import re
@@ -8,6 +7,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import override
 
 from pydantic import BaseModel
 
@@ -150,7 +150,6 @@ class DockerEnvironment(BaseEnvironment):
         trial_paths: TrialPaths,
         task_env_config: EnvironmentConfig,
         keep_containers: bool = False,
-        mounts_json: list[ServiceVolumeConfig] | None = None,
         *args,
         **kwargs,
     ):
@@ -170,7 +169,6 @@ class DockerEnvironment(BaseEnvironment):
             if self._is_windows_container
             else EnvironmentPaths()
         )
-        self._mounts_json = mounts_json
         self._mounts_compose_path: Path | None = None
 
         # Select the platform-specific file-transfer and exec helpers.
@@ -459,6 +457,7 @@ class DockerEnvironment(BaseEnvironment):
                 "in task.toml to match the image."
             )
 
+    @override
     async def start(self, force_build: bool):
         if self._mounts_json:
             self._mounts_compose_path = self._write_mounts_compose_file()
