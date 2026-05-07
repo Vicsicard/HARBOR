@@ -40,6 +40,66 @@ _CONTAINER_ID_REGEX = re.compile(r"root@[a-f0-9]{12}:")
 _UUID_IN_TEXT_REGEX = re.compile(
     r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"
 )
+_PROMPT_COMMAND_REGEX = re.compile(r"^root@[a-f0-9]{12}:[^#]*# (?P<command>.*)$")
+
+
+def _step_keystrokes(step: dict) -> list[str]:
+    """Return shell commands requested by an agent trajectory step."""
+    tool_calls = step.get("tool_calls") or []
+    commands = [
+        call.get("arguments", {}).get("keystrokes")
+        for call in tool_calls
+        if call.get("function_name") == "bash_command"
+    ]
+    if commands:
+        return [command for command in commands if isinstance(command, str)]
+
+    message = step.get("message")
+    if not isinstance(message, str):
+        return []
+    try:
+        parsed = json.loads(message)
+    except json.JSONDecodeError:
+        return []
+    parsed_commands = parsed.get("commands")
+    if not isinstance(parsed_commands, list):
+        return []
+    return [
+        command["keystrokes"]
+        for command in parsed_commands
+        if isinstance(command, dict) and isinstance(command.get("keystrokes"), str)
+    ]
+
+
+def _normalize_stale_prompt_echoes(content: str, keystrokes: list[str]) -> str:
+    """Drop stale prompt command echoes before the command for this step.
+
+    tmux capture-pane can occasionally include the prior prompt command in an
+    incremental capture on Linux. Keep the prompt echo for the command this step
+    requested, but discard older prompt-command lines that precede it.
+    """
+    expected_commands = {command.rstrip("\r\n") for command in keystrokes}
+    if not expected_commands or not content.startswith("New Terminal Output:\n"):
+        return content
+
+    lines = content.splitlines(keepends=True)
+    first_expected_line: int | None = None
+    for i, line in enumerate(lines):
+        match = _PROMPT_COMMAND_REGEX.match(line.rstrip("\r\n"))
+        if match and match.group("command") in expected_commands:
+            first_expected_line = i
+            break
+
+    if first_expected_line is None:
+        return content
+
+    prefix_end = 1
+    while prefix_end < len(lines) and not lines[prefix_end].strip():
+        prefix_end += 1
+    if first_expected_line <= prefix_end:
+        return content
+
+    return "".join([*lines[:prefix_end], *lines[first_expected_line:]])
 
 
 def normalize_traces(traces: list[dict]) -> list[dict]:
@@ -179,6 +239,14 @@ def normalize_trajectory(traj):
     for step in normalized.get("steps", []):
         if "timestamp" in step:
             del step["timestamp"]
+        step_keystrokes = _step_keystrokes(step)
+        observation = step.get("observation")
+        if isinstance(observation, dict):
+            for result in observation.get("results", []):
+                if isinstance(result, dict) and isinstance(result.get("content"), str):
+                    result["content"] = _normalize_stale_prompt_echoes(
+                        result["content"], step_keystrokes
+                    )
         # Normalize runtime_hosts in observation extras (ports vary between runs)
         if "observation" in step and isinstance(step["observation"], dict):
             if "extras" in step["observation"] and isinstance(

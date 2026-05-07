@@ -70,6 +70,7 @@ class _ExecAgent:
     SUPPORTS_WINDOWS = True
 
     def __init__(self) -> None:
+        self.extra_env: dict[str, str] = {}
         self.environment: BaseEnvironment | None = None
 
     async def run(
