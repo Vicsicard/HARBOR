@@ -1,6 +1,7 @@
 """Behavioral e2e tests for multi-step task execution."""
 
 import asyncio
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -100,6 +101,7 @@ def _mock_environment() -> AsyncMock:
     env.upload_file.return_value = None
     env.start.return_value = None
     env.stop.return_value = None
+    env.scoped_exec_env = MagicMock(side_effect=lambda _env: nullcontext())
     return env
 
 

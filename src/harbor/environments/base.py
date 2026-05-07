@@ -1,11 +1,13 @@
 import asyncio
+import contextvars
 import logging
 import shlex
 import time
 import warnings
 from abc import ABC, abstractmethod
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path, PurePath
-from collections.abc import Sequence
 
 from pydantic import BaseModel
 
@@ -17,6 +19,10 @@ from harbor.utils.logger import logger as global_logger
 from harbor.utils.scripts import quote_shell_arg
 
 EnvironmentPath = str | PurePath
+ExecEnvOverlays = tuple[dict[str, str], ...]
+_EXEC_ENV_OVERLAYS: contextvars.ContextVar[ExecEnvOverlays] = contextvars.ContextVar(
+    "harbor_exec_env_overlays", default=()
+)
 
 
 class HealthcheckError(RuntimeError):
@@ -156,16 +162,34 @@ class BaseEnvironment(ABC):
         return user if user is not None else self.default_user
 
     def _merge_env(self, env: dict[str, str] | None) -> dict[str, str] | None:
-        """Merge persistent env vars with per-exec env vars.
+        """Merge persistent, per-exec, and scoped env vars.
 
-        Per-exec env vars take precedence over persistent ones.
+        Precedence is persistent env < per-exec env < scoped env. This preserves
+        installed-agent behavior where ``AgentConfig.env`` can override command
+        defaults such as ``IS_SANDBOX`` while keeping the scope off verifier and
+        artifact commands.
         """
-        if not self._persistent_env and not env:
+        overlays = _EXEC_ENV_OVERLAYS.get()
+        if not self._persistent_env and not env and not overlays:
             return None
         merged = {**self._persistent_env}
         if env:
             merged.update(env)
+        for scoped_env in overlays:
+            merged.update(scoped_env)
         return merged or None
+
+    @contextmanager
+    def scoped_exec_env(self, env: dict[str, str]) -> Iterator[None]:
+        """Temporarily overlay env vars onto commands run in this environment."""
+        if not env:
+            yield
+            return
+        token = _EXEC_ENV_OVERLAYS.set((*_EXEC_ENV_OVERLAYS.get(), dict(env)))
+        try:
+            yield
+        finally:
+            _EXEC_ENV_OVERLAYS.reset(token)
 
     def _reset_dirs_command(
         self,
