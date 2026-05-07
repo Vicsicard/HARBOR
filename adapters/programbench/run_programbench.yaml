@@ -1,0 +1,32 @@
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 1
+  quiet: false
+
+environment:
+  type: docker
+  force_build: true
+  delete: true
+
+verifier:
+  override_timeout_sec: 7200
+
+agents:
+  - name: oracle
+  # Smoke-only agent:
+  # - import_path: programbench_adapter.smoke_agent:ProgramBenchSmokeAgent
+  #   override_timeout_sec: 60
+  #
+  # Pilot parity-runner candidate for no-internet cleanrooms:
+  # - import_path: programbench_adapter.openai_agent:ProgramBenchOpenAIAgent
+  #   model_name: openai/gpt-5.5
+  #   kwargs:
+  #     reasoning_effort: low
+  #     max_steps: 40
+
+datasets:
+  - path: datasets/programbench
