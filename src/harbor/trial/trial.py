@@ -348,10 +348,11 @@ class Trial:
 
         self.result.agent_setup = TimingInfo(started_at=datetime.now(timezone.utc))
         try:
-            await asyncio.wait_for(
-                self._agent.setup(environment=self._environment),
-                timeout=self._agent_setup_timeout_sec,
-            )
+            with self._environment.scoped_exec_env(self._agent.extra_env):
+                await asyncio.wait_for(
+                    self._agent.setup(environment=self._environment),
+                    timeout=self._agent_setup_timeout_sec,
+                )
         except asyncio.TimeoutError as e:
             raise AgentSetupTimeoutError(
                 f"Agent setup timed out after {self._agent_setup_timeout_sec} seconds"
@@ -367,14 +368,15 @@ class Trial:
         try:
             self.result.agent_result = AgentContext()
 
-            await asyncio.wait_for(
-                self._agent.run(
-                    instruction=self._task.instruction,
-                    environment=self._environment,
-                    context=self.result.agent_result,
-                ),
-                timeout=self._agent_timeout_sec,
-            )
+            with self._environment.scoped_exec_env(self._agent.extra_env):
+                await asyncio.wait_for(
+                    self._agent.run(
+                        instruction=self._task.instruction,
+                        environment=self._environment,
+                        context=self.result.agent_result,
+                    ),
+                    timeout=self._agent_timeout_sec,
+                )
         except asyncio.TimeoutError as e:
             raise AgentTimeoutError(
                 f"Agent execution timed out after {self._agent_timeout_sec} seconds"
@@ -554,14 +556,15 @@ class Trial:
         try:
             step_result.agent_result = AgentContext()
             await self._invoke_hooks(TrialEvent.AGENT_START)
-            await asyncio.wait_for(
-                self._agent.run(
-                    instruction=instruction,
-                    environment=self._environment,
-                    context=step_result.agent_result,
-                ),
-                timeout=timeout,
-            )
+            with self._environment.scoped_exec_env(self._agent.extra_env):
+                await asyncio.wait_for(
+                    self._agent.run(
+                        instruction=instruction,
+                        environment=self._environment,
+                        context=step_result.agent_result,
+                    ),
+                    timeout=timeout,
+                )
         except (asyncio.TimeoutError, NonZeroAgentExitCodeError) as e:
             step_result.exception_info = ExceptionInfo.from_exception(e)
         finally:
